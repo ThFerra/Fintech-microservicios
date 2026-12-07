@@ -27,7 +27,7 @@ class UsuarioServiceTest {
         u.setApellidos("Rojas Peña");
         u.setCorreo("crojas@correo.ejemplo");
         u.setActivo(true);
-        u.setClaveHash(Seguridad.hashClave("1234"));
+        u.setClaveHash(Seguridad.hashClave("Camila1583"));
         return u;
     }
 
@@ -41,20 +41,20 @@ class UsuarioServiceTest {
     @Test
     void loginConRutSinPuntosYClaveCorrecta() {
         when(repo.findAll()).thenReturn(List.of(camila()));
-        Usuario u = service.login("158342073", "1234");
+        Usuario u = service.login("158342073", "Camila1583");
         assertEquals("UF-01", u.getIdUsuario());
     }
 
     @Test
     void loginConClaveIncorrectaLanza401() {
         when(repo.findAll()).thenReturn(List.of(camila()));
-        assertThrows(CredencialesInvalidasException.class, () -> service.login("15.834.207-3", "9999"));
+        assertThrows(CredencialesInvalidasException.class, () -> service.login("15.834.207-3", "Camila9999"));
     }
 
     @Test
     void loginConRutInexistenteLanza401() {
         when(repo.findAll()).thenReturn(List.of(camila()));
-        assertThrows(CredencialesInvalidasException.class, () -> service.login("11.111.111-1", "1234"));
+        assertThrows(CredencialesInvalidasException.class, () -> service.login("11.111.111-1", "Camila1583"));
     }
 
     @Test
@@ -63,7 +63,7 @@ class UsuarioServiceTest {
         inactivo.setActivo(false);
         when(repo.findAll()).thenReturn(List.of(inactivo));
         CredencialesInvalidasException e = assertThrows(CredencialesInvalidasException.class,
-                () -> service.login("15.834.207-3", "1234"));
+                () -> service.login("15.834.207-3", "Camila1583"));
         assertTrue(e.getMessage().contains("desactivada"));
     }
 
@@ -75,8 +75,15 @@ class UsuarioServiceTest {
         Usuario nuevo = camila();
         nuevo.setClaveHash(null);
         Usuario guardado = service.crear(nuevo);
-        assertEquals(Seguridad.hashClave("1234"), guardado.getClaveHash());
-        assertNotEquals("1234", guardado.getClaveHash());
+        assertEquals(Seguridad.hashClave("Camila1583"), guardado.getClaveHash());
+        assertNotEquals("Camila1583", guardado.getClaveHash());
+    }
+
+    @Test
+    void claveInicialEsNombreSinTildeMasCuatroDigitosDelRut() {
+        assertEquals("Camila1583", Seguridad.claveInicial("Camila Andrea", "15.834.207-3"));
+        assertEquals("Andres1624", Seguridad.claveInicial("Andrés Felipe", "16.248.317-K"));
+        assertEquals("Gloria9846", Seguridad.claveInicial("Gloria Inés", "9.846.217-1"));
     }
 
     @Test

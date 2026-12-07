@@ -3,6 +3,7 @@ package cl.duocuc.pagoflex.usuarios.service;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.text.Normalizer;
 import java.util.HexFormat;
 
 /** Utilidades para comparar RUT y guardar claves sin dejarlas en texto plano. */
@@ -25,5 +26,15 @@ public final class Seguridad {
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException("SHA-256 no está disponible", e);
         }
+    }
+
+    public static String claveInicial(String nombres, String rut) {
+        String nombre = nombres == null ? "" : nombres.trim();
+        int espacio = nombre.indexOf(' ');
+        if (espacio > 0) nombre = nombre.substring(0, espacio);
+        nombre = Normalizer.normalize(nombre, Normalizer.Form.NFD).replaceAll("\\p{M}+", "").toLowerCase();
+        if (!nombre.isEmpty()) nombre = Character.toUpperCase(nombre.charAt(0)) + nombre.substring(1);
+        String digitos = limpiarRut(rut).replaceAll("[^0-9]", "");
+        return nombre + digitos.substring(0, Math.min(4, digitos.length()));
     }
 }

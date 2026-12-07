@@ -14,9 +14,6 @@ import java.util.Optional;
 @Service
 public class UsuarioService {
 
-    /** Clave con la que se crean las cuentas en esta versión de prueba. */
-    public static final String CLAVE_INICIAL = "1234";
-
     private final UsuarioRepository repo;
 
     public UsuarioService(UsuarioRepository repo) {
@@ -49,7 +46,7 @@ public class UsuarioService {
         if (repo.existsByCorreoIgnoreCase(usuario.getCorreo())) {
             throw new ConflictoException("El correo " + usuario.getCorreo() + " ya está registrado.");
         }
-        usuario.setClaveHash(Seguridad.hashClave(CLAVE_INICIAL));
+        usuario.setClaveHash(Seguridad.hashClave(Seguridad.claveInicial(usuario.getNombres(), usuario.getRut())));
         return repo.save(usuario);
     }
 
@@ -59,7 +56,7 @@ public class UsuarioService {
         int insertados = 0;
         for (Usuario u : usuarios) {
             if (u.getIdUsuario() == null || repo.existsById(u.getIdUsuario())) continue;
-            u.setClaveHash(Seguridad.hashClave(CLAVE_INICIAL));
+            u.setClaveHash(Seguridad.hashClave(Seguridad.claveInicial(u.getNombres(), u.getRut())));
             repo.save(u);
             insertados++;
         }
@@ -88,7 +85,7 @@ public class UsuarioService {
                 .orElseThrow(() -> new CredencialesInvalidasException("RUT o clave incorrectos."));
         String esperado = usuario.getClaveHash() != null
                 ? usuario.getClaveHash()
-                : Seguridad.hashClave(CLAVE_INICIAL);
+                : Seguridad.hashClave(Seguridad.claveInicial(usuario.getNombres(), usuario.getRut()));
         if (clave == null || !esperado.equals(Seguridad.hashClave(clave))) {
             throw new CredencialesInvalidasException("RUT o clave incorrectos.");
         }
